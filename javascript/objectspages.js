@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let currentIndex = 0;
         let autoplayTimer = null;
 
-        const autoplayDelay = 5000;
+        const autoplayDelay = 4000;
 
         if (!slides.length) return;
 
