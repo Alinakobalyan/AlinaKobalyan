@@ -1,4 +1,3 @@
-
 /* =========================
    ARTWORK — IMAGE CAROUSEL
 ========================= */
@@ -18,12 +17,19 @@ document.addEventListener("DOMContentLoaded", function () {
         const totalCounter = container.querySelector(".total-slides");
 
         let currentIndex = 0;
+        let autoplayTimer = null;
+
+        const autoplayDelay = 5000;
 
         if (!slides.length) return;
+
+        /* Format slide number */
 
         function formatNumber(number) {
             return String(number).padStart(2, "0");
         }
+
+        /* Show active slide */
 
         function showSlide(index) {
 
@@ -36,17 +42,64 @@ document.addEventListener("DOMContentLoaded", function () {
             currentCounter.textContent = formatNumber(currentIndex + 1);
         }
 
-        totalCounter.textContent = formatNumber(slides.length);
+        /* Autoplay */
+
+        function stopAutoplay() {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+        }
+
+        function startAutoplay() {
+
+            stopAutoplay();
+
+            if (
+                slides.length <= 1 ||
+                document.hidden ||
+                carousel.matches(":hover") ||
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) return;
+
+            autoplayTimer = setInterval(function () {
+                showSlide(currentIndex + 1);
+            }, autoplayDelay);
+        }
+
+        /* Manual navigation */
 
         prev.addEventListener("click", function () {
             showSlide(currentIndex - 1);
+            startAutoplay();
         });
 
         next.addEventListener("click", function () {
             showSlide(currentIndex + 1);
+            startAutoplay();
         });
 
+        /* Pause autoplay on hover */
+
+        carousel.addEventListener("mouseenter", stopAutoplay);
+        carousel.addEventListener("mouseleave", startAutoplay);
+
+        /* Pause autoplay when the browser tab is inactive */
+
+        document.addEventListener("visibilitychange", function () {
+
+            if (document.hidden) {
+                stopAutoplay();
+            } else {
+                startAutoplay();
+            }
+
+        });
+
+        /* Initialize carousel */
+
+        totalCounter.textContent = formatNumber(slides.length);
+
         showSlide(0);
+        startAutoplay();
 
         /* Hide arrows if there is only one image */
 
